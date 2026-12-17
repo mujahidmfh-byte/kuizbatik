@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misi Pewaris Batik: Pengembaraan Seni Anime</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --anime-ink: #1e1b4b;
+      --anime-gold: #f59e0b;
+      --anime-coral: #fb7185;
+      --anime-teal: #14b8a6;
+      --anime-sky: #38bdf8;
+      --anime-cream: #fffbeb;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #fef3c7 0%, #e0f2fe 45%, #ede9fe 100%);
+      color: var(--anime-ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-anime {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Corak latar belakang geometri batik halus */
+    .batik-pattern {
+      background-image:
+        radial-gradient(circle at 25px 25px, rgba(245, 158, 11, 0.14) 4px, transparent 5px),
+        radial-gradient(circle at 75px 75px, rgba(20, 184, 166, 0.12) 6px, transparent 7px),
+        linear-gradient(45deg, rgba(30, 27, 75, 0.03) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(30, 27, 75, 0.03) 25%, transparent 25%);
+      background-size: 100px 100px, 100px 100px, 50px 50px, 50px 50px;
+    }
+
+    /* Bingkai gaya komik/anime */
+    .anime-card {
+      border: 4px solid var(--anime-ink);
+      box-shadow: 6px 6px 0px var(--anime-ink);
+      border-radius: 1.5rem;
+      background: #ffffff;
+    }
+
+    .anime-btn {
+      border: 3px solid var(--anime-ink);
+      box-shadow: 4px 4px 0px var(--anime-ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .anime-btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--anime-ink);
+    }
+
+    .anime-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--anime-ink);
+    }
+
+    .anime-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Sempadan motif batik bahagian atas & bawah */
+    .batik-border-bar {
+      height: 14px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1e1b4b 0px, #1e1b4b 16px,
+        #f59e0b 16px, #f59e0b 32px,
+        #fb7185 32px, #fb7185 48px,
+        #14b8a6 48px, #14b8a6 64px
+      );
+      border-bottom: 3px solid #1e1b4b;
+    }
+
+    /* Animasi kelopak bunga / sakura terapung */
+    @keyframes floatPetal {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(110vh) translateX(60px) rotate(360deg); opacity: 0; }
+    }
+
+    .petal {
+      position: fixed;
+      top: -10vh;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatPetal linear infinite;
+    }
+
+    /* Animasi Sifu Aina & pop-up kombo */
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bounce-soft {
+      animation: bounceSoft 2.6s ease-in-out infinite;
+    }
+
+    @keyframes popImpact {
+      0% { transform: scale(0.3) rotate(-12deg); opacity: 0; }
+      45% { transform: scale(1.2) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 0; }
+    }
+    .pop-impact {
+      animation: popImpact 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti {
+      position: fixed;
+      top: -20px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    .speech-bubble {
+      position: relative;
+      border: 3px solid var(--anime-ink);
+      box-shadow: 4px 4px 0px rgba(30, 27, 75, 0.85);
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 24px;
+      border-width: 10px 14px 10px 0;
+      border-style: solid;
+      border-color: transparent var(--anime-ink) transparent transparent;
+    }
+    @media (max-width: 768px) {
+      .speech-bubble::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="batik-pattern relative">
+
+  <!-- Kelopak Bunga / Motif Terapung -->
+  <div id="petals-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+  <!-- Pop-up Anime Kombo / Reaksi Besar -->
+  <div id="impact-overlay" class="fixed inset-0 flex items-center justify-center pointer-events-none z-50 hidden">
+    <div id="impact-text" class="font-anime text-5xl sm:text-7xl font-extrabold text-amber-400 tracking-wide"
+         style="-webkit-text-stroke: 3px #1e1b4b; text-shadow: 5px 5px 0px #1e1b4b;">
+      HEBAT!!
+    </div>
+  </div>
+
+  <!-- Bar Motif Atas -->
+  <div class="batik-border-bar sticky top-0 z-40"></div>
+
+  <!-- Navigasi / Header Guru -->
+  <header class="relative z-20 max-w-7xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-amber-400 border-[3px] border-indigo-950 shadow-[3px_3px_0px_#1e1b4b] flex items-center justify-center text-2xl">
+        🎨
+      </div>
+      <div>
+        <h1 class="font-anime text-xl sm:text-2xl font-extrabold leading-tight text-indigo-950">
+          Misi Pewaris Batik
+        </h1>
+        <p class="text-xs sm:text-sm font-bold text-indigo-700">Pengembaraan Seni Anime • PSV Tingkatan 1</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="goToMiniGame()" class="anime-btn bg-teal-300 hover:bg-teal-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl flex items-center gap-1.5">
+        🧩 <span>Susun Langkah</span>
+      </button>
+      <button onclick="toggleMute()" id="mute-btn" class="anime-btn bg-sky-200 hover:bg-sky-100 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl">
+        🔊 Bunyi: ON
+      </button>
+      <button onclick="showResetModal()" class="anime-btn bg-rose-200 hover:bg-rose-100 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl">
+        🔄 Set Semula
+      </button>
+    </div>
+  </header>
+
+  <!-- Kontena Utama -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 py-4 pb-16">
+
+    <!-- ================= SKRIN 1: LAMAN UTAMA / TETAPAN KUMPULAN ================= -->
+    <section id="screen-setup" class="space-y-6">
+      <div class="anime-card p-6 sm:p-8 bg-gradient-to-br from-amber-50 via-white to-sky-50">
+        <div class="grid md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-7 space-y-4">
+            <span class="inline-block bg-rose-400 text-white font-bold text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-indigo-950 shadow-[2px_2px_0px_#1e1b4b]">
+              ★ EDISI BILIK DARJAH & PROJEKTOR ★
+            </span>
+            <h2 class="font-anime text-3xl sm:text-5xl font-extrabold text-indigo-950 leading-tight">
+              Jadilah Pewaris Seni <span class="text-amber-500" style="-webkit-text-stroke: 1px #1e1b4b;">Batik Malaysia!</span>
+            </h2>
+            <p class="text-base sm:text-lg font-medium text-indigo-900">
+              Sertai <strong>Sifu Aina</strong> menempuh <strong>10 cabaran kuiz</strong> dan mini-game <strong>Susun Langkah Batik</strong> untuk mengumpul mata tertinggi!
+            </p>
+
+            <!-- Pilih Bilangan Kumpulan -->
+            <div class="pt-2">
+              <label class="block font-anime font-bold text-lg text-indigo-950 mb-2">Pilih Bilangan Kumpulan:</label>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="setTeamCount(1)" id="tc-1" class="anime-btn px-4 py-2 rounded-xl font-bold bg-amber-300 text-indigo-950">1 Kumpulan</button>
+                <button onclick="setTeamCount(2)" id="tc-2" class="anime-btn px-4 py-2 rounded-xl font-bold bg-white text-indigo-950">2 Kumpulan</button>
+                <button onclick="setTeamCount(3)" id="tc-3" class="anime-btn px-4 py-2 rounded-xl font-bold bg-white text-indigo-950">3 Kumpulan</button>
+                <button onclick="setTeamCount(4)" id="tc-4" class="anime-btn px-4 py-2 rounded-xl font-bold bg-white text-indigo-950">4 Kumpulan</button>
+              </div>
+            </div>
+
+            <!-- Input Nama Kumpulan -->
+            <div id="team-inputs" class="grid sm:grid-cols-2 gap-3 pt-2"></div>
+
+            <div class="flex flex-wrap gap-3 pt-4">
+              <button onclick="startQuiz()" class="anime-btn bg-amber-400 hover:bg-amber-300 text-indigo-950 font-anime text-xl font-extrabold px-8 py-3.5 rounded-2xl">
+                ▶ MULA MISI KUIZ!
+              </button>
+              <button onclick="goToMiniGame()" class="anime-btn bg-teal-400 hover:bg-teal-300 text-indigo-950 font-anime text-lg font-extrabold px-6 py-3.5 rounded-2xl">
+                🧩 Terus ke Mini-Game
+              </button>
+            </div>
+          </div>
+
+          <!-- Ilustrasi SVG Sifu Aina -->
+          <div class="md:col-span-5 flex flex-col items-center justify-center">
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64 animate-bounce-soft">
+              <div class="w-full h-full rounded-full bg-gradient-to-tr from-amber-300 via-rose-200 to-sky-200 border-4 border-indigo-950 shadow-[8px_8px_0px_#1e1b4b] flex items-center justify-center overflow-hidden p-2">
+                <!-- SVG Watak Anime Sifu Aina -->
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                  <!-- Rambut belakang -->
+                  <path d="M40 95 C30 140, 40 175, 55 185 L145 185 C160 175, 170 140, 160 95 Z" fill="#312e81" stroke="#1e1b4b" stroke-width="4"/>
+                  <!-- Baju Kurung / Kimono Batik ringkas -->
+                  <path d="M50 185 C55 145, 80 135, 100 135 C120 135, 145 145, 150 185 Z" fill="#14b8a6" stroke="#1e1b4b" stroke-width="4"/>
+                  <path d="M88 136 L100 165 L112 136 Z" fill="#fb7185" stroke="#1e1b4b" stroke-width="3"/>
+                  <!-- Motif titik emas pada baju -->
+                  <circle cx="70" cy="165" r="4" fill="#fde68a"/>
+                  <circle cx="130" cy="165" r="4" fill="#fde68a"/>
+                  <circle cx="62" cy="178" r="3" fill="#fde68a"/>
+                  <circle cx="138" cy="178" r="3" fill="#fde68a"/>
+                  <!-- Leher & Muka -->
+                  <rect x="91" y="122" width="18" height="18" fill="#fed7aa" stroke="#1e1b4b" stroke-width="3"/>
+                  <ellipse cx="100" cy="96" rx="42" ry="38" fill="#ffedd5" stroke="#1e1b4b" stroke-width="4"/>
+                  <!-- Poni rambut anime -->
+                  <path d="M56 88 C62 45, 138 45, 144 88 C132 70, 118 72, 110 85 C102 68, 88 70, 80 86 C72 74, 62 78, 56 88 Z" fill="#312e81" stroke="#1e1b4b" stroke-width="4"/>
+                  <!-- Reben / Bunga Batik di rambut -->
+                  <circle cx="135" cy="58" r="10" fill="#fb7185" stroke="#1e1b4b" stroke-width="3"/>
+                  <circle cx="135" cy="58" r="4" fill="#fef08a"/>
+                  <!-- Mata anime besar -->
+                  <ellipse cx="82" cy="98" rx="8" ry="10" fill="#1e1b4b"/>
+                  <circle cx="84" cy="94" r="3" fill="#ffffff"/>
+                  <ellipse cx="118" cy="98" rx="8" ry="10" fill="#1e1b4b"/>
+                  <circle cx="120" cy="94" r="3" fill="#ffffff"/>
+                  <!-- Pipi comel -->
+                  <ellipse cx="70" cy="108" rx="7" ry="4" fill="#fda4af" opacity="0.8"/>
+                  <ellipse cx="130" cy="108" rx="7" ry="4" fill="#fda4af" opacity="0.8"/>
+                  <!-- Senyuman -->
+                  <path d="M90 112 Q100 123 110 112" fill="none" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round"/>
+                  <!-- Canting kecil di tangan -->
+                  <path d="M148 152 L176 125" stroke="#92400e" stroke-width="6" stroke-linecap="round"/>
+                  <circle cx="177" cy="123" r="6" fill="#f59e0b" stroke="#1e1b4b" stroke-width="2.5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4 bg-white border-[3px] border-indigo-950 shadow-[4px_4px_0px_#1e1b4b] px-5 py-2 rounded-full font-anime font-bold text-indigo-950">
+              Sifu Aina • Mentor Batik Anda!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SKRIN 2: PAPAN MARKAH & KUIZ INTERAKTIF ================= -->
+    <section id="screen-quiz" class="hidden space-y-5">
+
+      <!-- Papan Markah Kumpulan -->
+      <div id="scoreboard" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Bar Sifu Aina + Dialog -->
+      <div class="flex flex-col md:flex-row items-center gap-4">
+        <div id="sifu-avatar-box" class="w-24 h-24 shrink-0 rounded-2xl bg-gradient-to-br from-amber-200 to-rose-200 border-[3px] border-indigo-950 shadow-[4px_4px_0px_#1e1b4b] flex items-center justify-center overflow-hidden">
+          <div id="sifu-emoji" class="text-5xl transition-transform duration-200">👩‍🎨</div>
+        </div>
+        <div class="speech-bubble flex-1 w-full bg-white rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <span class="font-anime font-bold text-indigo-950 text-sm sm:text-base">
+              Sifu Aina • Giliran: <span id="active-team-badge" class="bg-amber-300 px-2.5 py-0.5 rounded-lg border-2 border-indigo-950">Kumpulan 1</span>
+            </span>
+            <span id="combo-badge" class="hidden bg-rose-500 text-white font-anime font-bold text-xs sm:text-sm px-3 py-0.5 rounded-full border-2 border-indigo-950">
+              🔥 KOMBO x2!
+            </span>
+          </div>
+          <p id="sifu-dialogue" class="text-sm sm:text-base font-bold text-indigo-900">
+            Selamat datang ke pusingan kuiz! Pilih jawapan yang paling tepat ya!
+          </p>
+        </div>
+      </div>
+
+      <!-- Kad Soalan Kuiz -->
+      <div class="anime-card p-5 sm:p-7 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="question-category" class="bg-sky-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-1 rounded-full border-2 border-indigo-950">
+            Kategori: Sejarah & Definisi
+          </span>
+          <span id="question-counter" class="font-anime font-extrabold text-indigo-950 text-base sm:text-lg">
+            Soalan 1 / 10
+          </span>
+        </div>
+
+        <!-- Bar Kemajuan -->
+        <div class="w-full h-4 bg-indigo-100 rounded-full border-2 border-indigo-950 overflow-hidden mb-5">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-rose-400 to-teal-400 transition-all duration-300" style="width: 10%;"></div>
+        </div>
+
+        <!-- Teks Soalan -->
+        <h3 id="question-text" class="font-anime text-xl sm:text-3xl font-bold text-indigo-950 leading-snug mb-6">
+          Soalan sedang dimuatkan...
+        </h3>
+
+        <!-- Pilihan Jawapan -->
+        <div id="options-grid" class="grid sm:grid-cols-2 gap-3.5"></div>
+
+        <!-- Kad Penjelasan Visual Selepas Jawapan -->
+        <div id="explanation-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border-[3px] border-indigo-950 bg-amber-50 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 id="explanation-title" class="font-anime text-lg sm:text-xl font-extrabold text-indigo-950">💡 Nota Sifu Aina</h4>
+            <button onclick="nextQuestion()" class="anime-btn bg-amber-400 hover:bg-amber-300 text-indigo-950 font-anime font-bold px-5 py-2 rounded-xl text-sm sm:text-base">
+              Seterusnya ➜
+            </button>
+          </div>
+          <p id="explanation-text" class="text-sm sm:text-base font-medium text-indigo-900"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SKRIN 3: MINI-GAME SUSUN LANGKAH BATIK ================= -->
+    <section id="screen-minigame" class="hidden space-y-5">
+      <div class="anime-card p-5 sm:p-7 bg-gradient-to-br from-teal-50 via-white to-amber-50">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="bg-teal-300 text-indigo-950 font-bold text-xs px-3 py-1 rounded-full border-2 border-indigo-950">
+              🧩 MINI-GAME INTERAKTIF
+            </span>
+            <h2 class="font-anime text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-1">
+              Susun Langkah Menghasilkan Batik!
+            </h2>
+            <p class="text-sm sm:text-base font-medium text-indigo-800">
+              Klik langkah-langkah di bawah mengikut <strong>urutan yang betul</strong> dari langkah 1 hingga langkah 6.
+            </p>
+          </div>
+          <button onclick="resetMiniGame()" class="anime-btn bg-sky-200 hover:bg-sky-100 text-indigo-950 font-bold px-4 py-2 rounded-xl text-sm">
+            🔄 Susun Semula
+          </button>
+        </div>
+
+        <!-- Ruangan Jawapan Tersusun -->
+        <div class="mb-5">
+          <h3 class="font-anime font-bold text-indigo-950 mb-2">Urutan Pilihan Anda (<span id="order-count">0</span>/6):</h3>
+          <div id="selected-steps" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 min-h-[84px] p-3 rounded-2xl border-[3px] border-dashed border-indigo-950/50 bg-indigo-50/50"></div>
+        </div>
+
+        <!-- Pilihan Langkah Rawak -->
+        <div>
+          <h3 class="font-anime font-bold text-indigo-950 mb-2">Pilih Langkah Seterusnya:</h3>
+          <div id="available-steps" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div id="minigame-feedback" class="hidden mt-5 p-4 rounded-2xl border-[3px] border-indigo-950 font-bold text-center text-base sm:text-lg"></div>
+
+        <div class="flex flex-wrap justify-between items-center gap-3 mt-6">
+          <button onclick="checkMiniGameOrder()" class="anime-btn bg-amber-400 hover:bg-amber-300 text-indigo-950 font-anime font-extrabold text-lg px-7 py-3 rounded-2xl">
+            ✔ Semak Urutan!
+          </button>
+          <button onclick="finishGame()" class="anime-btn bg-rose-400 hover:bg-rose-300 text-white font-anime font-extrabold text-lg px-7 py-3 rounded-2xl">
+            🏆 Lihat Keputusan Akhir
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SKRIN 4: KEMENANGAN & PODIUM ================= -->
+    <section id="screen-victory" class="hidden space-y-6">
+      <div class="anime-card p-6 sm:p-10 bg-gradient-to-br from-amber-100 via-white to-rose-100 text-center">
+        <div class="text-5xl sm:text-6xl mb-2">🏆🎉</div>
+        <h2 class="font-anime text-3xl sm:text-5xl font-extrabold text-indigo-950">
+          Tahniah, Pewaris Batik Hebat!
+        </h2>
+        <p class="text-base sm:text-lg font-bold text-indigo-800 mt-2 mb-8">
+          Berikut ialah kedudukan akhir kumpulan dalam pengembaraan hari ini:
+        </p>
+
+        <div id="podium-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto mb-8"></div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="replayGame()" class="anime-btn bg-amber-400 hover:bg-amber-300 text-indigo-950 font-anime font-extrabold text-xl px-8 py-3.5 rounded-2xl">
+            🔄 Main Semula!
+          </button>
+          <button onclick="goToMiniGame()" class="anime-btn bg-teal-400 hover:bg-teal-300 text-indigo-950 font-anime font-extrabold text-lg px-6 py-3.5 rounded-2xl">
+            🧩 Ulang Mini-Game
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Pengesahan Set Semula (Pengganti confirm()) -->
+  <div id="reset-modal" class="fixed inset-0 bg-indigo-950/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="anime-card p-6 max-w-md w-full bg-white text-center space-y-4">
+      <div class="text-4xl">⚠️</div>
+      <h3 class="font-anime text-2xl font-extrabold text-indigo-950">Set Semula Permainan?</h3>
+      <p class="font-medium text-indigo-800">Semua markah kumpulan akan dipadamkan dan permainan akan kembali ke skrin utama.</p>
+      <div class="flex justify-center gap-3 pt-2">
+        <button onclick="closeResetModal()" class="anime-btn bg-slate-200 hover:bg-slate-100 text-indigo-950 font-bold px-5 py-2.5 rounded-xl">Batal</button>
+        <button onclick="confirmReset()" class="anime-btn bg-rose-400 hover:bg-rose-300 text-white font-bold px-5 py-2.5 rounded-xl">Ya, Set Semula</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 1. SISTEM BUNYI (Web Audio API) =================
+    let isMuted = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = 'sine', vol = 0.12, delay = 0) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function sfxClick() { playTone(520, 0.06, 'triangle', 0.08); }
+    function sfxCorrect() {
+      playTone(523.25, 0.12, 'triangle', 0.12, 0);
+      playTone(659.25, 0.12, 'triangle', 0.12, 0.08);
+      playTone(783.99, 0.22, 'triangle', 0.14, 0.16);
+    }
+    function sfxCombo() {
+      playTone(659.25, 0.1, 'square', 0.08, 0);
+      playTone(783.99, 0.1, 'square', 0.08, 0.07);
+      playTone(1046.5, 0.25, 'triangle', 0.14, 0.14);
+    }
+    function sfxWrong() {
+      playTone(220, 0.18, 'sawtooth', 0.1, 0);
+      playTone(170, 0.28, 'sawtooth', 0.1, 0.12);
+    }
+    function sfxVictory() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.25, 'triangle', 0.14, i * 0.12));
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-btn').textContent = isMuted ? '🔇 Bunyi: OFF' : '🔊 Bunyi: ON';
+      if (!isMuted) sfxClick();
+    }
+
+    // ================= 2. DATA KUIZ & MINI-GAME (PSV TINGKATAN 1) =================
+    const quizQuestions = [
+      {
+        category: "Definisi & Sejarah Batik",
+        q: "Perkataan 'Batik' berasal daripada bahasa Jawa yang membawa maksud...",
+        options: ["Menulis titik", "Menjahit sulam", "Menenun benang", "Mengukir kayu"],
+        answer: 0,
+        explain: "Perkataan 'batik' berasal daripada 'ambatik' (bahasa Jawa) yang bermaksud menulis titik atau menitik lilin di atas kain."
+      },
+      {
+        category: "Jenis-Jenis Batik",
+        q: "Antara berikut, jenis batik manakah yang dihasilkan menggunakan canting secara lukisan tangan?",
+        options: ["Batik Blok / Terap", "Batik Canting / Tulis", "Batik Skrin", "Batik Pelangi"],
+        answer: 1,
+        explain: "Batik Canting (atau Batik Tulis) menggunakan alat canting berisi lilin cair untuk melukis motif terus ke atas kain putih."
+      },
+      {
+        category: "Jenis-Jenis Batik",
+        q: "Batik yang dihasilkan dengan mencelup kain yang telah diikat atau disimpul ke dalam pewarna dikenali sebagai...",
+        options: ["Batik Pelangi (Tie-Dye)", "Batik Blok", "Batik Skrin", "Batik Canting"],
+        answer: 0,
+        explain: "Batik Pelangi (ikat dan celup / tie-dye) tidak menggunakan lilin, sebaliknya menggunakan ikatan untuk menghalang warna masuk."
+      },
+      {
+        category: "Alatan & Bahan Batik",
+        q: "Apakah fungsi utama 'pemidang kayu' dalam proses mencanting batik?",
+        options: ["Untuk merebus kain batik", "Untuk menegangkan kain agar mudah dicanting", "Untuk memanaskan lilin", "Untuk mematikan warna"],
+        answer: 1,
+        explain: "Pemidang kayu digunakan untuk meregang atau menegangkan kain supaya permukaan kain rata dan lilin mudah dicanting."
+      },
+      {
+        category: "Alatan & Bahan Batik",
+        q: "Bahan kimia apakah yang digunakan untuk 'mematikan warna' supaya warna batik tidak luntur apabila dibasuh?",
+        options: ["Sodium silikat", "Rosin", "Damar", "Lilin paraffin"],
+        answer: 0,
+        explain: "Sodium silikat disapu pada kain yang telah siap diwarna dan dibiarkan beberapa jam untuk mematikan serta mengekalkan warna."
+      },
+      {
+        category: "Alatan & Bahan Batik",
+        q: "Dalam campuran lilin batik, apakah fungsi 'damar' atau 'rosin' yang dicampurkan bersama lilin lebah dan paraffin?",
+        options: ["Supaya lilin lebih wangi", "Untuk menukarkan warna kain", "Untuk menguatkan lilin agar tidak mudah retak dan senang melekat", "Untuk mencuci kain lebih cepat"],
+        answer: 2,
+        explain: "Rosin/damar menjadikan lilin lebih liat, tidak mudah pecah/retak dan melekat elok pada permukaan kain."
+      },
+      {
+        category: "Jenis-Jenis Batik",
+        q: "Apakah nama lain bagi 'Batik Blok' yang menggunakan sarang blok tembaga atau kayu?",
+        options: ["Batik Tulis", "Batik Terap", "Batik Pelangi", "Batik Sutera"],
+        answer: 1,
+        explain: "Batik Blok juga dikenali sebagai Batik Terap atau Batik Cap kerana coraknya diterap menggunakan blok tembaga/kayu."
+      },
+      {
+        category: "Motif Batik",
+        q: "Motif seperti bunga raya, pucuk rebung, dan daun keladi tergolong dalam kategori motif...",
+        options: ["Fauna", "Geometri", "Flora", "Abstrak"],
+        answer: 2,
+        explain: "Motif Flora merujuk kepada reka corak tumbuh-tumbuhan seperti bunga, daun, dan pucuk rebung."
+      },
+      {
+        category: "Motif Batik",
+        q: "Antara berikut, yang manakah contoh motif 'Geometri' dalam seni batik Malaysia?",
+        options: ["Rama-rama dan burung", "Bunga teratai", "Segi tiga, bulat dan banji", "Ikan dan penyu"],
+        answer: 2,
+        explain: "Motif Geometri menggunakan bentuk-bentuk asas seperti segi tiga (tumpal), bulat, garisan selari dan motif banji."
+      },
+      {
+        category: "Tokoh Batik Malaysia",
+        q: "Siapakah tokoh batik tersohor Malaysia yang pernah diangkat sebagai Adiguru Kraf Batik?",
+        options: ["Haji Che Su bin Ishak", "Datuk Lat", "P. Ramlee", "Zainal Abidin"],
+        answer: 0,
+        explain: "Haji Che Su bin Ishak merupakan antara pelopor dan tokoh besar seni batik blok/terap yang terkenal di Kelantan."
+      }
+    ];
+
+    const batikStepsCorrect = [
+      { id: 1, title: "1. Melakar Motif", desc: "Melukis lakaran awal corak pada kain dengan pensel.", emoji: "✏️" },
+      { id: 2, title: "2. Mencanting Lilin", desc: "Menyurih lakaran dengan canting berisi lilin panas.", emoji: "🖊️" },
+      { id: 3, title: "3. Mewarna Kain", desc: "Menyapu pewarna batik menggunakan berus.", emoji: "🎨" },
+      { id: 4, title: "4. Mematikan Warna", desc: "Menyapu sodium silikat agar warna tidak luntur.", emoji: "🧪" },
+      { id: 5, title: "5. Merebus & Membasuh", desc: "Menanggalkan lilin dalam air panas mendidih.", emoji: "♨️" },
+      { id: 6, title: "6. Menjemur Kain", desc: "Menyidaikan kain batik sehingga kering sepenuhnya.", emoji: "☀️" }
+    ];
+
+    // ================= 3. STATUS PERMAINAN =================
+    let teamCount = 2;
+    let teams = [];
+    let activeTeamIdx = 0;
+    let currentQ = 0;
+    let answered = false;
+
+    const teamColors = [
+      { bg: "bg-amber-300", bar: "bg-amber-500", border: "border-amber-600" },
+      { bg: "bg-sky-300", bar: "bg-sky-500", border: "border-sky-600" },
+      { bg: "bg-rose-300", bar: "bg-rose-500", border: "border-rose-600" },
+      { bg: "bg-teal-300", bar: "bg-teal-500", border: "border-teal-600" }
+    ];
+
+    const defaultTeamNames = ["Wira Canting", "Puteri Flora", "Ksatria Damar", "Skuad Geometri"];
+
+    // ================= 4. PENJANAAN LATAR & ANIMASI =================
+    function initPetals() {
+      const container = document.getElementById('petals-container');
+      const icons = ['🌸', '✨', '🌼', '🍃'];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('div');
+        el.className = 'petal text-xl sm:text-2xl';
+        el.textContent = icons[i % icons.length];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.animationDuration = (9 + Math.random() * 10) + 's';
+        el.style.animationDelay = (Math.random() * 8) + 's';
+        container.appendChild(el);
+      }
+    }
+
+    function showImpact(text, colorClass = "text-amber-400") {
+      const overlay = document.getElementById('impact-overlay');
+      const label = document.getElementById('impact-text');
+      label.textContent = text;
+      label.className = `font-anime text-5xl sm:text-7xl font-extrabold tracking-wide pop-impact ${colorClass}`;
+      overlay.classList.remove('hidden');
+      setTimeout(() => overlay.classList.add('hidden'), 1100);
+    }
+
+    function launchConfetti() {
+      const colors = ['#f59e0b', '#fb7185', '#14b8a6', '#38bdf8', '#a855f7'];
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti w-3 h-4 rounded-sm border border-indigo-950';
+        c.style.backgroundColor = colors[i % colors.length];
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+        c.style.animationDelay = (Math.random() * 0.8) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 5500);
+      }
+    }
+
+    // ================= 5. TETAPAN KUMPULAN =================
+    function setTeamCount(n) {
+      sfxClick();
+      teamCount = n;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`tc-${i}`);
+        btn.className = i === n
+          ? "anime-btn px-4 py-2 rounded-xl font-bold bg-amber-300 text-indigo-950"
+          : "anime-btn px-4 py-2 rounded-xl font-bold bg-white text-indigo-950";
+      }
+      renderTeamInputs();
+    }
+
+    function renderTeamInputs() {
+      const wrap = document.getElementById('team-inputs');
+      wrap.innerHTML = '';
+      for (let i = 0; i < teamCount; i++) {
+        wrap.innerHTML += `
+          <div class="flex items-center gap-2 bg-white p-2 rounded-xl border-2 border-indigo-950">
+            <span class="w-8 h-8 rounded-lg ${teamColors[i].bg} border-2 border-indigo-950 font-anime font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+            <input id="team-name-${i}" type="text" value="${defaultTeamNames[i]}" maxlength="18"
+              class="w-full font-bold text-indigo-950 focus:outline-none text-sm sm:text-base" placeholder="Nama kumpulan ${i + 1}">
+          </div>`;
+      }
+    }
+
+    function initTeamsFromInputs() {
+      teams = [];
+      for (let i = 0; i < teamCount; i++) {
+        const inp = document.getElementById(`team-name-${i}`);
+        const name = inp && inp.value.trim() ? inp.value.trim() : defaultTeamNames[i];
+        teams.push({ name, score: 0, combo: 0, hp: 100 });
+      }
+      activeTeamIdx = 0;
+    }
+
+    function renderScoreboard() {
+      const sb = document.getElementById('scoreboard');
+      sb.innerHTML = '';
+      teams.forEach((t, idx) => {
+        const isActive = idx === activeTeamIdx;
+        sb.innerHTML += `
+          <div class="rounded-2xl p-3 border-[3px] border-indigo-950 transition-all ${isActive ? teamColors[idx].bg + ' shadow-[5px_5px_0px_#1e1b4b] scale-[1.02]' : 'bg-white shadow-[3px_3px_0px_#1e1b4b]'}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="font-anime font-bold text-sm sm:text-base text-indigo-950 truncate">${t.name}</span>
+              <span class="font-anime font-extrabold text-base sm:text-lg text-indigo-950">${t.score}</span>
+            </div>
+            <div class="w-full h-2.5 bg-indigo-100 rounded-full border border-indigo-950 overflow-hidden">
+              <div class="h-full ${teamColors[idx].bar} transition-all duration-300" style="width:${t.hp}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-bold text-indigo-900 mt-1">
+              <span>${isActive ? '▶ GILIRAN' : 'Tenaga'}</span>
+              <span>${t.combo >= 2 ? '🔥 x' + Math.min(t.combo, 3) : 'HP ' + t.hp + '%'}</span>
+            </div>
+          </div>`;
+      });
+    }
+
+    // ================= 6. NAVIGASI SKRIN =================
+    function showScreen(id) {
+      ['screen-setup', 'screen-quiz', 'screen-minigame', 'screen-victory'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuiz() {
+      sfxClick();
+      initTeamsFromInputs();
+      currentQ = 0;
+      answered = false;
+      renderScoreboard();
+      loadQuestion();
+      showScreen('screen-quiz');
+    }
+
+    // ================= 7. LOGIK KUIZ =================
+    function loadQuestion() {
+      answered = false;
+      const q = quizQuestions[currentQ];
+      const activeTeam = teams[activeTeamIdx];
+
+      document.getElementById('question-category').textContent = `Kategori: ${q.category}`;
+      document.getElementById('question-counter').textContent = `Soalan ${currentQ + 1} / ${quizQuestions.length}`;
+      document.getElementById('progress-bar').style.width = `${((currentQ + 1) / quizQuestions.length) * 100}%`;
+      document.getElementById('question-text').textContent = q.q;
+      document.getElementById('active-team-badge').textContent = activeTeam.name;
+      document.getElementById('sifu-emoji').textContent = '👩‍🎨';
+      document.getElementById('sifu-dialogue').textContent = `Giliran ${activeTeam.name}! Pilih jawapan yang betul untuk tambah markah dan kombo!`;
+
+      const comboBadge = document.getElementById('combo-badge');
+      if (activeTeam.combo >= 2) {
+        comboBadge.textContent = `🔥 KOMBO x${Math.min(activeTeam.combo, 3)}!`;
+        comboBadge.classList.remove('hidden');
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+
+      document.getElementById('explanation-box').classList.add('hidden');
+
+      const grid = document.getElementById('options-grid');
+      const labels = ['A', 'B', 'C', 'D'];
+      grid.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = "anime-btn w-full text-left p-4 rounded-2xl bg-indigo-50 hover:bg-amber-100 text-indigo-950 font-bold text-base sm:text-lg flex items-center gap-3";
+        btn.innerHTML = `<span class="w-9 h-9 rounded-xl bg-white border-2 border-indigo-950 font-anime font-extrabold flex items-center justify-center shrink-0">${labels[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectAnswer(i, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx, clickedBtn) {
+      if (answered) return;
+      answered = true;
+      const q = quizQuestions[currentQ];
+      const team = teams[activeTeamIdx];
+      const buttons = document.querySelectorAll('#options-grid button');
+
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.answer) {
+          b.className = "anime-btn w-full text-left p-4 rounded-2xl bg-teal-300 text-indigo-950 font-bold text-base sm:text-lg flex items-center gap-3";
+        }
+      });
+
+      const expBox = document.getElementById('explanation-box');
+      const expTitle = document.getElementById('explanation-title');
+      document.getElementById('explanation-text').textContent = q.explain;
+      expBox.classList.remove('hidden');
+
+      if (idx === q.answer) {
+        team.combo += 1;
+        const mult = Math.min(team.combo, 3);
+        const points = 100 * mult;
+        team.score += points;
+        team.hp = Math.min(100, team.hp + 10);
+
+        if (mult >= 2) {
+          sfxCombo();
+          showImpact(`SUUUPER x${mult}!`, 'text-rose-400');
+          document.getElementById('sifu-emoji').textContent = '🤩';
+          document.getElementById('sifu-dialogue').textContent = `HEBATNYA ${team.name}! +${points} mata dengan Kombo x${mult}!`;
+        } else {
+          sfxCorrect();
+          showImpact(`HEBAT! +${points}`, 'text-teal-300');
+          document.getElementById('sifu-emoji').textContent = '😄';
+          document.getElementById('sifu-dialogue').textContent = `Tepat sekali, ${team.name}! +${points} mata!`;
+        }
+        expTitle.textContent = "✨ Jawapan Tepat! Nota Sifu Aina:";
+        expBox.className = "mt-6 p-4 sm:p-5 rounded-2xl border-[3px] border-indigo-950 bg-teal-50 space-y-2";
+      } else {
+        sfxWrong();
+        team.combo = 0;
+        team.hp = Math.max(20, team.hp - 15);
+        clickedBtn.className = "anime-btn w-full text-left p-4 rounded-2xl bg-rose-300 text-indigo-950 font-bold text-base sm:text-lg flex items-center gap-3";
+        showImpact("CUBA LAGI!", 'text-rose-400');
+        document.getElementById('sifu-emoji').textContent = '😅';
+        document.getElementById('sifu-dialogue').textContent = `Alamak, kurang tepat ${team.name}. Jom baca nota Sifu Aina!`;
+        expTitle.textContent = "💡 Jangan Putus Asa! Nota Sifu Aina:";
+        expBox.className = "mt-6 p-4 sm:p-5 rounded-2xl border-[3px] border-indigo-950 bg-rose-50 space-y-2";
+      }
+
+      renderScoreboard();
+    }
+
+    function nextQuestion() {
+      sfxClick();
+      if (currentQ + 1 < quizQuestions.length) {
+        currentQ += 1;
+        activeTeamIdx = (activeTeamIdx + 1) % teams.length;
+        renderScoreboard();
+        loadQuestion();
+      } else {
+        goToMiniGame();
+      }
+    }
+
+    // ================= 8. MINI-GAME SUSUN LANGKAH BATIK =================
+    let selectedOrder = [];
+    let shuffledSteps = [];
+
+    function goToMiniGame() {
+      sfxClick();
+      if (teams.length === 0) initTeamsFromInputs();
+      resetMiniGame();
+      showScreen('screen-minigame');
+    }
+
+    function resetMiniGame() {
+      selectedOrder = [];
+      shuffledSteps = [...batikStepsCorrect].sort(() => Math.random() - 0.5);
+      document.getElementById('minigame-feedback').classList.add('hidden');
+      renderMiniGame();
+    }
+
+    function renderMiniGame() {
+      document.getElementById('order-count').textContent = selectedOrder.length;
+      const selWrap = document.getElementById('selected-steps');
+      const availWrap = document.getElementById('available-steps');
+
+      selWrap.innerHTML = '';
+      selectedOrder.forEach((step, idx) => {
+        const card = document.createElement('button');
+        card.className = "anime-btn text-left p-3 rounded-xl bg-amber-200 hover:bg-rose-100 text-indigo-950 flex items-center gap-3";
+        card.innerHTML = `<span class="w-8 h-8 rounded-lg bg-white border-2 border-indigo-950 font-anime font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <div><div class="font-bold text-sm">${step.emoji} ${step.title.replace(/^\d+\.\s*/, '')}</div><div class="text-xs text-indigo-800">${step.desc}</div></div>`;
+        card.onclick = () => {
+          sfxClick();
+          selectedOrder.splice(idx, 1);
+          shuffledSteps.push(step);
+          renderMiniGame();
+        };
+        selWrap.appendChild(card);
+      });
+
+      availWrap.innerHTML = '';
+      shuffledSteps.forEach((step, idx) => {
+        const card = document.createElement('button');
+        card.className = "anime-btn text-left p-3 rounded-xl bg-white hover:bg-teal-100 text-indigo-950 flex items-center gap-3";
+        card.innerHTML = `<span class="text-2xl shrink-0">${step.emoji}</span>
+          <div><div class="font-bold text-sm">${step.title.replace(/^\d+\.\s*/, '')}</div><div class="text-xs text-indigo-800">${step.desc}</div></div>`;
+        card.onclick = () => {
+          sfxClick();
+          shuffledSteps.splice(idx, 1);
+          selectedOrder.push(step);
+          renderMiniGame();
+        };
+        availWrap.appendChild(card);
+      });
+    }
+
+    function checkMiniGameOrder() {
+      const fb = document.getElementById('minigame-feedback');
+      fb.classList.remove('hidden');
+      if (selectedOrder.length < 6) {
+        sfxWrong();
+        fb.className = "mt-5 p-4 rounded-2xl border-[3px] border-indigo-950 bg-amber-100 font-bold text-center text-indigo-950";
+        fb.textContent = "Sila pilih keenam-enam langkah terlebih dahulu sebelum menyemak!";
+        return;
+      }
+
+      let correctCount = 0;
+      selectedOrder.forEach((s, i) => {
+        if (s.id === batikStepsCorrect[i].id) correctCount++;
+      });
+
+      if (correctCount === 6) {
+        sfxCombo();
+        showImpact("SEMPURNA! +300", "text-teal-300");
+        teams.forEach(t => t.score += 100);
+        fb.className = "mt-5 p-4 rounded-2xl border-[3px] border-indigo-950 bg-teal-200 font-bold text-center text-indigo-950";
+        fb.textContent = "🎉 SYABAS! Semua 6 langkah menghasilkan batik tersusun dengan sempurna! (+100 mata bonus kepada semua kumpulan!)";
+      } else {
+        sfxWrong();
+        fb.className = "mt-5 p-4 rounded-2xl border-[3px] border-indigo-950 bg-rose-200 font-bold text-center text-indigo-950";
+        fb.textContent = `Ada ${correctCount} / 6 langkah di posisi yang betul. Cuba susun semula mengikut urutan: Melakar → Mencanting → Mewarna → Mematikan Warna → Merebus → Menjemur.`;
+      }
+    }
+
+    // ================= 9. SKRIN KEMENANGAN & RESET =================
+    function finishGame() {
+      sfxVictory();
+      launchConfetti();
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      const medals = ['🥇 Juara', '🥈 Naib Juara', '🥉 Tempat Ke-3', '⭐ Tempat Ke-4'];
+      const podium = document.getElementById('podium-grid');
+      podium.innerHTML = '';
+
+      sorted.forEach((t, i) => {
+        podium.innerHTML += `
+          <div class="anime-card p-5 ${i === 0 ? 'bg-amber-300 scale-105' : 'bg-white'} text-center">
+            <div class="font-anime font-extrabold text-lg text-indigo-950 mb-1">${medals[i] || 'Peserta'}</div>
+            <div class="font-anime font-extrabold text-2xl text-indigo-950 mb-2">${t.name}</div>
+            <div class="inline-block bg-white border-2 border-indigo-950 px-4 py-1 rounded-full font-anime font-extrabold text-xl text-indigo-950">
+              ${t.score} mata
+            </div>
+          </div>`;
+      });
+
+      showScreen('screen-victory');
+    }
+
+    function replayGame() {
+      sfxClick();
+      showScreen('screen-setup');
+    }
+
+    function showResetModal() {
+      sfxClick();
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      sfxClick();
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      sfxClick();
+      document.getElementById('reset-modal').classList.add('hidden');
+      teams = [];
+      currentQ = 0;
+      activeTeamIdx = 0;
+      renderTeamInputs();
+      showScreen('screen-setup');
+    }
+
+    // ================= 10. PERMULAAN APLIKASI =================
+    window.addEventListener('DOMContentLoaded', () => {
+      initPetals();
+      setTeamCount(2);
+    });
+  </script>
+</body>
+</html>
